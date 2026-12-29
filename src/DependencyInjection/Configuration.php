@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Mstudio\ContaoAltTextGenerator\DependencyInjection;
 
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
@@ -13,12 +15,18 @@ class Configuration implements ConfigurationInterface
 
         $treeBuilder->getRootNode()
             ->children()
+                ->enumNode('provider')
+                    ->values(['mistral', 'openai'])
+                    ->defaultValue('mistral')
+                ->end()
                 ->scalarNode('model')
-                    ->defaultValue('gpt-4o-mini')
-                    ->cannotBeEmpty()
+                    ->defaultNull()
                 ->end()
                 ->booleanNode('replace_existing_alt')
                     ->defaultFalse()
+                ->end()
+                ->booleanNode('warn_on_text_image')
+                    ->defaultTrue()
                 ->end()
             ->end();
 
