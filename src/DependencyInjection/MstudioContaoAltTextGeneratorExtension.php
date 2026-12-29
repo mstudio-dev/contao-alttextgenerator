@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Mstudio\ContaoAltTextGenerator\DependencyInjection;
 
 use Symfony\Component\Config\FileLocator;
@@ -19,8 +21,10 @@ class MstudioContaoAltTextGeneratorExtension extends Extension
         $configuration = new Configuration();
         $config = $this->processConfiguration($configuration, $configs);
 
+        $container->setParameter('mstudio_contao_alt_text_generator.provider', $config['provider']);
         $container->setParameter('mstudio_contao_alt_text_generator.model', $config['model']);
         $container->setParameter('mstudio_contao_alt_text_generator.replace_existing_alt', $config['replace_existing_alt']);
+        $container->setParameter('mstudio_contao_alt_text_generator.warn_on_text_image', $config['warn_on_text_image']);
 
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../../config'));
         $loader->load('services.yaml');

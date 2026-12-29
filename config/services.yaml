@@ -9,13 +9,17 @@ services:
       - ../src/ContaoManager/
       - ../src/DependencyInjection/
       - ../src/MstudioContaoAltTextGeneratorBundle.php
+      - ../src/Service/AltTextResult.php
 
   Mstudio\ContaoAltTextGenerator\Service\AltTextGenerator:
     arguments:
-      $apiKey: '%env(OPENAI_API_KEY)%'
+      $provider: '%mstudio_contao_alt_text_generator.provider%'
+      $mistralApiKey: '%env(default::MISTRAL_API_KEY)%'
+      $openaiApiKey: '%env(default::OPENAI_API_KEY)%'
       $model: '%mstudio_contao_alt_text_generator.model%'
       $projectDir: '%kernel.project_dir%'
 
   Mstudio\ContaoAltTextGenerator\EventListener\ImageUploadListener:
     arguments:
       $replaceExistingAlt: '%mstudio_contao_alt_text_generator.replace_existing_alt%'
+      $warnOnTextImage: '%mstudio_contao_alt_text_generator.warn_on_text_image%'

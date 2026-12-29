@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Mstudio\ContaoAltTextGenerator\EventListener;
 
-use Contao\FilesModel;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsHook;
+use Contao\FilesModel;
+use Contao\Message;
 use Contao\StringUtil;
 use Contao\Validator;
 use Mstudio\ContaoAltTextGenerator\Service\AltTextGenerator;
@@ -11,13 +14,15 @@ use Mstudio\ContaoAltTextGenerator\Service\AltTextGenerator;
 #[AsHook('postUpload')]
 class ImageUploadListener
 {
-    private AltTextGenerator $generator;
-    private bool $replaceExistingAlt;
+    private const TEXTBILD_HINWEIS = 'Hinweis zu „%s“: Das Bild enthält viel aufgedruckten Text (z. B. Plakat, Flyer oder Einladung). '
+        . 'Vorleseprogramme und Suchmaschinen können Schrift im Bild nicht lesen, und auf dem Handy ist sie oft zu klein. '
+        . 'Bitte alle wichtigen Angaben (Datum, Uhrzeit, Ort, Programm) als normalen Text in den Beitrag schreiben und ein Foto ohne Schrift verwenden.';
 
-    public function __construct(AltTextGenerator $generator, bool $replaceExistingAlt)
-    {
-        $this->generator = $generator;
-        $this->replaceExistingAlt = $replaceExistingAlt;
+    public function __construct(
+        private readonly AltTextGenerator $generator,
+        private readonly bool $replaceExistingAlt,
+        private readonly bool $warnOnTextImage = true,
+    ) {
     }
 
     public function __invoke(array $files): void
@@ -47,20 +52,24 @@ class ImageUploadListener
         $meta = is_array($meta) ? $meta : [];
 
         $existingAlt = $meta['de']['alt'] ?? '';
+        $hasExistingAlt = is_string($existingAlt) && '' !== trim($existingAlt);
 
-        if (!$this->replaceExistingAlt && is_string($existingAlt) && '' !== trim($existingAlt)) {
+        if (!$this->replaceExistingAlt && $hasExistingAlt) {
             return;
         }
 
-        $alt = $this->generator->generate($path);
+        $result = $this->generator->analyze($path);
 
-        if ('' === trim($alt)) {
+        if (null === $result || '' === trim($result->alt)) {
             return;
         }
 
-        $meta['de']['alt'] = $alt;
-
+        $meta['de']['alt'] = $result->alt;
         $file->meta = StringUtil::serialize($meta);
         $file->save();
+
+        if ($this->warnOnTextImage && $result->isTextImage) {
+            Message::addInfo(sprintf(self::TEXTBILD_HINWEIS, basename($path)));
+        }
     }
 }

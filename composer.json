@@ -1,7 +1,7 @@
 {
   "name": "mstudio-dev/contao-alttextgenerator",
-  "version": "0.1.3",
-  "description": "Contao 5 bundle for automatic ALT text generation on image uploads using OpenAI",
+  "version": "0.2.0",
+  "description": "Contao 5 bundle for automatic German ALT text generation and text-in-image warnings on image uploads (Mistral EU / OpenAI)",
   "type": "contao-bundle",
   "license": "proprietary",
   "authors": [
@@ -21,6 +21,9 @@
     "contao/core-bundle": "^5.0",
     "contao/manager-plugin": "^2.0",
     "symfony/http-client": "^6.4 || ^7.0"
+  },
+  "suggest": {
+    "ext-gd": "Verkleinert hochgeladene Bilder vor dem API-Versand (spart Tokens und entfernt EXIF/GPS-Metadaten)"
   },
   "autoload": {
     "psr-4": {
